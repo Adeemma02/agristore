@@ -1,0 +1,11 @@
+import { auth } from "@/auth";
+
+export async function requireAdmin() {
+  const session = await auth();
+
+  if (!session?.user || session.user.role !== "ADMIN") {
+    return { authorized: false as const, session: null };
+  }
+
+  return { authorized: true as const, session };
+}
