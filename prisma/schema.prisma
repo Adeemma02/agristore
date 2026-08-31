@@ -14,6 +14,16 @@ datasource db {
   directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
+model AdminOtp {
+  id        String   @id @default(cuid())
+  email     String
+  otp       String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
+
 enum Role {
   CUSTOMER
   ADMIN
@@ -32,6 +42,7 @@ model User {
 model Category {
   id       String    @id @default(cuid())
   name     String    @unique
+  imageUrl String?
   products Product[]
 }
 

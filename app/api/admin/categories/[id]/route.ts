@@ -42,6 +42,7 @@ export async function PUT(
   const { id } = await params;
   const body = await req.json();
   const name = typeof body.name === "string" ? body.name.trim() : "";
+  const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() || null : null;
 
   if (!name) {
     return NextResponse.json({ error: "Name is required" }, { status: 400 });
@@ -64,7 +65,7 @@ export async function PUT(
   try {
     const category = await prisma.category.update({
       where: { id },
-      data: { name },
+      data: { name, imageUrl },
       include: { _count: { select: { products: true } } },
     });
     return NextResponse.json(category);

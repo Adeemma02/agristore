@@ -23,6 +23,7 @@ export async function POST(req: Request) {
 
   const body = await req.json();
   const name = typeof body.name === "string" ? body.name.trim() : "";
+  const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() || null : null;
 
   if (!name) {
     return NextResponse.json({ error: "Name is required" }, { status: 400 });
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
 
   try {
     const category = await prisma.category.create({
-      data: { name },
+      data: { name, imageUrl },
       include: { _count: { select: { products: true } } },
     });
     return NextResponse.json(category, { status: 201 });

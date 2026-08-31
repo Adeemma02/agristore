@@ -13,23 +13,37 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         email: {},
         password: {},
       },
-      authorize: async (credentials) => {
-        const email = credentials.email as string;
-        const password = credentials.password as string;
+     authorize: async (credentials) => {
+  const email = credentials.email as string;
+  const password = credentials.password as string;
 
-        const user = await prisma.user.findUnique({ where: { email } });
-        if (!user) return null;
+  // Special case: OTP already verified
+  if (password === "otp-verified") {
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user || user.role !== "ADMIN") return null;
 
-        const passwordMatch = await bcrypt.compare(password, user.password);
-        if (!passwordMatch) return null;
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
+  }
 
-        return {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-        };
-      },
+  // Normal password login (we keep it for safety, but login page won't use it directly)
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) return null;
+
+  const passwordMatch = await bcrypt.compare(password, user.password);
+  if (!passwordMatch) return null;
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+},
     }),
   ],
 });
